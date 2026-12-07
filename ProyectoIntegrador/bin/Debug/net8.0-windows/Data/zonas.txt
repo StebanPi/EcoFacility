@@ -1,0 +1,7 @@
+﻿1;1;Laboratorio de Cómputo 1;Laboratorio de Cómputo;4;4;14;10;30
+2;1;Laboratorio de Cómputo 2;Laboratorio de Cómputo;22;4;14;10;30
+3;1;Laboratorio de Redes;Laboratorio de Cómputo;40;4;12;10;24
+4;1;Sala de Servidores;Centro de datos;56;4;8;10;4
+5;2;Laboratorio de Cómputo 3;Laboratorio de Cómputo;4;26;14;10;35
+6;2;Aula de Simulación;Laboratorio de Cómputo;22;26;16;10;40
+7;2;Biblioteca Digital;Sala de estudio;42;26;18;10;50

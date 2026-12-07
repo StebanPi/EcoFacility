@@ -1,0 +1,27 @@
+﻿11;1;Bloque de PCs;Equipos;Encendido;4500
+12;1;Aire acondicionado;Climatización;Encendido;3500
+13;1;Iluminación LED;Iluminación;Encendido;600
+14;1;Proyector;Audiovisual;Encendido;300
+21;2;Bloque de PCs;Equipos;Encendido;4500
+22;2;Aire acondicionado;Climatización;Encendido;3500
+23;2;Iluminación LED;Iluminación;Encendido;600
+24;2;Proyector;Audiovisual;Encendido;300
+31;3;Bloque de PCs;Equipos;Encendido;4500
+32;3;Aire acondicionado;Climatización;Encendido;3500
+33;3;Iluminación LED;Iluminación;Encendido;600
+34;3;Proyector;Audiovisual;Encendido;300
+41;4;Servidores rack;Equipos;Encendido;2500
+42;4;Aire de precisión;Climatización;Encendido;3000
+43;4;UPS;Energía;Encendido;400
+51;5;Bloque de PCs;Equipos;Encendido;4500
+52;5;Aire acondicionado;Climatización;Encendido;3500
+53;5;Iluminación LED;Iluminación;Encendido;600
+54;5;Proyector;Audiovisual;Encendido;300
+61;6;Bloque de PCs;Equipos;Encendido;4500
+62;6;Aire acondicionado;Climatización;Encendido;3500
+63;6;Iluminación LED;Iluminación;Encendido;600
+64;6;Proyector;Audiovisual;Encendido;300
+71;7;Bloque de PCs;Equipos;Encendido;4500
+72;7;Aire acondicionado;Climatización;Encendido;3500
+73;7;Iluminación LED;Iluminación;Encendido;600
+74;7;Proyector;Audiovisual;Apagado;300

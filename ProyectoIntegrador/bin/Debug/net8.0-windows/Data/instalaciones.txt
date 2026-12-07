@@ -1,0 +1,2 @@
+﻿1;Edificio de Sistemas;Sede Norte;Edificio académico
+2;Bloque de Ingeniería;Sede Sur;Edificio académico
