@@ -6,7 +6,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>Dashboard de consumo, costo, eficiencia y metas de ahorro.</summary>
     public partial class FrmDashboard : Form
     {
         private List<Zona> _zonas = new();

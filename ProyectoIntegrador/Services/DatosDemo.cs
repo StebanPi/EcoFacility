@@ -3,7 +3,6 @@ using ProyectoIntegrador.Infraestructure;
 
 namespace ProyectoIntegrador.Services
 {
-    /// <summary>Datos de demostración: 2 instalaciones, 7 zonas y sus dispositivos.</summary>
     public static class DatosDemo
     {
         public static (int Instalaciones, int Zonas, int Dispositivos) Sembrar(

@@ -8,10 +8,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>
-    /// Módulo de cálculo multivariable: f(t, o, T), gradiente, integrales doble/triple/de superficie,
-    /// campo de flujo y optimización de la meta de ahorro con multiplicadores de Lagrange.
-    /// </summary>
     public partial class FrmModelo : Form
     {
         private List<Zona> _zonas = new();
@@ -23,7 +19,6 @@ namespace ProyectoIntegrador.Formularios
         private const string AyudaFuncion =
             "f(t,o,T): t hora 0–24, o ocupación 0–1, T °C  ·  F(x,y): x, y en metros  ·  + - * / ^ ( )  ·  sin cos tan exp ln log sqrt abs min max pow  ·  pi, e";
 
-        // Campo de flujo F(x,y) = (Fx, Fy). Por defecto un campo lineal de demostración, visible y editable en las cajas.
         private const string FxPorDefecto = "0.8*x";
         private const string FyPorDefecto = "-0.3*y";
         private FuncionUsuario _campoFx = FuncionUsuario.CompilarCampo(FxPorDefecto);
@@ -47,7 +42,6 @@ namespace ProyectoIntegrador.Formularios
                 Recalcular();
             };
 
-            // Caja de texto para implementar la función f(t, o, T)
             _lblFuncionEstado.Text = AyudaFuncion;
             _btnAplicarFuncion.Click += (s, e) => AplicarFuncion();
             _btnRestablecerFuncion.Click += (s, e) => RestablecerFuncion();
@@ -60,7 +54,6 @@ namespace ProyectoIntegrador.Formularios
                 }
             };
 
-            // Caja de texto para definir el campo de flujo F(x, y) = (Fx, Fy)
             _txtFx.Text = FxPorDefecto;
             _txtFy.Text = FyPorDefecto;
             _btnAplicarCampo.Click += (s, e) => AplicarCampo();
@@ -104,7 +97,6 @@ namespace ProyectoIntegrador.Formularios
                 ? new ModeloConsumo(new ParametrosModelo(1.5, 10.0, 0.05))
                 : ModeloConsumo.PorZona(_dispositivos.Where(d => d.ZonaId == z.Id));
 
-            // Si el usuario escribió una función, reemplaza a la fórmula por defecto
             return _funcion == null ? porDefecto : new ModeloConsumo(porDefecto.Parametros, _funcion.Evaluar);
         }
 
@@ -124,9 +116,8 @@ namespace ProyectoIntegrador.Formularios
                 _lblFuncionEstado.Text = "✔ Función aplicada: el reporte, el gradiente, las integrales y la gráfica usan f(t, o, T) escrita arriba.";
                 Recalcular();
             }
-            catch (ReglaNegocioException ex)
+            catch (Exception ex)
             {
-                // la función anterior (si había) sigue activa; se informa el motivo
                 _lblFuncionEstado.ForeColor = Color.FromArgb(220, 53, 69);
                 _lblFuncionEstado.Text = "✖ " + ex.Message;
             }
@@ -146,9 +137,8 @@ namespace ProyectoIntegrador.Formularios
                 _lblFuncionEstado.Text = "✔ Campo de flujo aplicado: se recalcularon la divergencia y el flujo por frontera.";
                 Recalcular();
             }
-            catch (ReglaNegocioException ex)
+            catch (Exception ex)
             {
-                // el campo anterior sigue activo; se informa el motivo
                 _lblFuncionEstado.ForeColor = Color.FromArgb(220, 53, 69);
                 _lblFuncionEstado.Text = "✖ Campo de flujo: " + ex.Message;
             }
@@ -200,23 +190,19 @@ namespace ProyectoIntegrador.Formularios
             var ga = modelo.Gradiente(t, o, temp);
             var gn = modelo.GradienteNumerico(t, o, temp);
 
-            // Integral doble: ∬ δ dA = potencia
             Func<double, double, double> densidad = ModeloConsumo.DensidadEspacial(f, ancho, alto);
             double potenciaIntegral = Integrales.Doble(densidad, 0, ancho, 0, alto, 40);
 
-            // Integral triple: energía diaria = ∫₀²⁴ ∬ P(t)·σ(x,y) dA dt, con σ de potencia unitaria
             Func<double, double, double> forma = ModeloConsumo.DensidadEspacial(1.0, ancho, alto);
             double energiaTriple = Integrales.Triple((x, y, tt) => modelo.Potencia(tt, o, temp) * forma(x, y),
                 0, ancho, 0, alto, 0, 24, 12);
             double energiaSimple = modelo.EnergiaKwh(_ => o, _ => temp, 0, 24);
 
-            // Integral de superficie: heterogeneidad de la superficie z = δ(x,y)/δ̄
             double media = f / (ancho * alto);
             double areaSuperficie = Integrales.Superficie((x, y, z) => 1.0,
                 (x, y) => media > 0 ? densidad(x, y) / media : 0, 0, ancho, 0, alto, 40);
             double heterogeneidad = areaSuperficie / (ancho * alto) - 1.0;
 
-            // Campo de flujo F(x,y) = (Fx, Fy) escrito en las cajas de texto
             CampoFlujo campo = new CampoFlujo(_campoFx.EvaluarXY, _campoFy.EvaluarXY);
             double flujoFrontera = campo.FlujoPorFrontera(0, ancho, 0, alto);
             double flujoDiv = campo.FlujoPorDivergencia(0, ancho, 0, alto);
@@ -271,7 +257,6 @@ namespace ProyectoIntegrador.Formularios
             MostrarPlan(sb);
             _txtReporte.Text = sb.ToString();
 
-            // Gráfica f(t) en 24 horas
             List<string> horas = Enumerable.Range(0, 25).Select(h => h.ToString()).ToList();
             List<double> conOcupacion = Enumerable.Range(0, 25).Select(h => modelo.Potencia(h, o, temp)).ToList();
             List<double> vacio = Enumerable.Range(0, 25).Select(h => modelo.Potencia(h, 0, temp)).ToList();

@@ -1,6 +1,5 @@
 namespace ProyectoIntegrador.Matematica
 {
-    /// <summary>Integración numérica por la regla compuesta de Simpson (1D, doble, triple y de superficie).</summary>
     public static class Integrales
     {
         public static double Simpson(Func<double, double> f, double a, double b, int n = 100)
@@ -17,23 +16,17 @@ namespace ProyectoIntegrador.Matematica
             return suma * h / 3.0;
         }
 
-        /// <summary>∬ f(x,y) dy dx sobre el rectángulo [ax,bx] × [ay,by].</summary>
         public static double Doble(Func<double, double, double> f, double ax, double bx, double ay, double by, int n = 40)
         {
             return Simpson(x => Simpson(y => f(x, y), ay, by, n), ax, bx, n);
         }
 
-        /// <summary>∭ f(x,y,z) dz dy dx sobre la caja [ax,bx] × [ay,by] × [az,bz].</summary>
         public static double Triple(Func<double, double, double, double> f,
             double ax, double bx, double ay, double by, double az, double bz, int n = 12)
         {
             return Simpson(x => Doble((y, z) => f(x, y, z), ay, by, az, bz, n), ax, bx, n);
         }
 
-        /// <summary>
-        /// Integral de superficie de un campo escalar sobre z = g(x,y):
-        /// ∬ f(x,y,g(x,y)) · √(1 + gx² + gy²) dA.
-        /// </summary>
         public static double Superficie(Func<double, double, double, double> f, Func<double, double, double> g,
             double ax, double bx, double ay, double by, int n = 40)
         {

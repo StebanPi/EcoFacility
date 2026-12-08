@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using ProyectoIntegrador.Contracts;
 using ProyectoIntegrador.Tools;
 
@@ -31,27 +30,27 @@ namespace ProyectoIntegrador.Clases
             return new Lectura();
         }
 
-        public static Lectura Create(string textCsv)
+        public static Lectura Create(string text)
         {
-            return Deserialize(textCsv);
+            return Deserialize(text);
         }
 
         public static string Serialize(Lectura obj)
         {
             string fecha = obj.FechaHora.ToString("o");
-            return $"{obj.Id}{Configuration.Separator}{obj.DispositivoId}{Configuration.Separator}{fecha}{Configuration.Separator}{obj.KwhConsumidos.ToString(CultureInfo.InvariantCulture)}{Configuration.Separator}{obj.CostoEstimado.ToString(CultureInfo.InvariantCulture)}";
+            return $"{obj.Id}{Configuration.Separator}{obj.DispositivoId}{Configuration.Separator}{fecha}{Configuration.Separator}{obj.KwhConsumidos.ToString()}{Configuration.Separator}{obj.CostoEstimado.ToString()}";
         }
 
-        public static Lectura Deserialize(string textSCV)
+        public static Lectura Deserialize(string text)
         {
-            string[] parts = textSCV.Split(Configuration.Separator);
+            string[] parts = text.Split(Configuration.Separator);
             return new Lectura
             {
                 Id = int.Parse(parts[0]),
                 DispositivoId = int.Parse(parts[1]),
-                FechaHora = DateTime.Parse(parts[2], null, DateTimeStyles.RoundtripKind),
-                KwhConsumidos = double.Parse(parts[3], CultureInfo.InvariantCulture),
-                CostoEstimado = decimal.Parse(parts[4], CultureInfo.InvariantCulture)
+                FechaHora = DateTime.Parse(parts[2]),
+                KwhConsumidos = double.Parse(parts[3]),
+                CostoEstimado = decimal.Parse(parts[4])
             };
         }
 

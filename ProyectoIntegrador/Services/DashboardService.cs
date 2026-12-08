@@ -11,10 +11,8 @@ namespace ProyectoIntegrador.Services
         double KwhPorM2, decimal CostoProyectadoMes, int? ZonaMayorId,
         List<FilaZona> Zonas, List<(DateTime Dia, double Kwh)> Serie, double MetaDiariaKwh);
 
-    /// <summary>Indicadores de consumo, costo, eficiencia y cumplimiento de metas de ahorro.</summary>
     public static class DashboardService
     {
-        /// <summary>Ventana de análisis anclada en la última lectura (dias = null → todo el histórico).</summary>
         public static (DateTime Desde, DateTime Hasta) Ventana(IEnumerable<Lectura> lecturas, int? dias)
         {
             List<DateTime> fechas = lecturas.Select(l => l.FechaHora).ToList();

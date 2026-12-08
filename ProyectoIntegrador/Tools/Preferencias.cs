@@ -1,8 +1,6 @@
-using System.Globalization;
 
 namespace ProyectoIntegrador.Tools
 {
-    /// <summary>Preferencias clave=valor persistidas en archivo (ej. meta de ahorro).</summary>
     public class Preferencias
     {
         private readonly string _path;
@@ -19,13 +17,13 @@ namespace ProyectoIntegrador.Tools
         public double GetDouble(string clave, double porDefecto)
         {
             return _valores.TryGetValue(clave, out string? v) &&
-                   double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double d)
+                   double.TryParse(v, out double d)
                 ? d : porDefecto;
         }
 
         public void SetDouble(string clave, double valor)
         {
-            _valores[clave] = valor.ToString(CultureInfo.InvariantCulture);
+            _valores[clave] = valor.ToString();
             Guardar();
         }
 

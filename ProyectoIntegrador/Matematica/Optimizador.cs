@@ -2,16 +2,8 @@ namespace ProyectoIntegrador.Matematica
 {
     public record ResultadoLagrange(double[] Reducciones, double Lambda, double CostoEsfuerzo, bool MetaAlcanzable);
 
-    /// <summary>Optimización con restricciones mediante multiplicadores de Lagrange.</summary>
     public static class Optimizador
     {
-        /// <summary>
-        /// Reparte una meta de ahorro total A entre n zonas minimizando el costo de esfuerzo
-        ///   minimizar  Σ wᵢ rᵢ²     sujeto a  Σ rᵢ = A,  0 ≤ rᵢ ≤ capᵢ
-        /// Lagrangiano L = Σ wᵢ rᵢ² − λ (Σ rᵢ − A)  ⇒  2 wᵢ rᵢ = λ  ⇒  rᵢ = λ / (2 wᵢ),
-        /// con λ = 2A / Σ(1/wᵢ). Si alguna rᵢ supera su tope se fija en capᵢ y se
-        /// resuelve de nuevo para las zonas restantes (condiciones de Kuhn-Tucker).
-        /// </summary>
         public static ResultadoLagrange DistribuirAhorro(double[] pesos, double[] topes, double meta)
         {
             int n = pesos.Length;
@@ -25,48 +17,50 @@ namespace ProyectoIntegrador.Matematica
             }
 
             double[] r = new double[n];
-            double capacidadTotal = topes.Sum();
-            bool alcanzable = meta <= capacidadTotal + 1e-9;
-
             if (meta <= 0)
             {
                 return new ResultadoLagrange(r, 0, 0, true);
             }
 
-            if (!alcanzable)
+            if (meta > topes.Sum() + 1e-9)
             {
                 Array.Copy(topes, r, n);
                 return new ResultadoLagrange(r, double.NaN, Costo(pesos, r), false);
             }
 
-            List<int> libres = Enumerable.Range(0, n).ToList();
+            bool[] fijado = new bool[n];
             double restante = meta;
             double lambda = 0;
 
-            while (libres.Count > 0)
+            while (restante > 1e-12)
             {
-                double sumaInversos = libres.Sum(i => 1.0 / pesos[i]);
+                double sumaInversos = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if (!fijado[i]) sumaInversos += 1.0 / pesos[i];
+                }
+                if (sumaInversos == 0) break;
+
                 lambda = 2.0 * restante / sumaInversos;
+                bool excedido = false;
 
-                List<int> exceden = libres.Where(i => lambda / (2.0 * pesos[i]) > topes[i]).ToList();
-                if (exceden.Count == 0)
+                for (int i = 0; i < n; i++)
                 {
-                    foreach (int i in libres)
+                    if (!fijado[i] && lambda / (2.0 * pesos[i]) > topes[i])
                     {
-                        r[i] = lambda / (2.0 * pesos[i]);
+                        r[i] = topes[i];
+                        restante -= topes[i];
+                        fijado[i] = true;
+                        excedido = true;
                     }
-                    break;
                 }
 
-                foreach (int i in exceden)
+                if (!excedido)
                 {
-                    r[i] = topes[i];
-                    restante -= topes[i];
-                    libres.Remove(i);
-                }
-
-                if (restante <= 1e-12)
-                {
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (!fijado[i]) r[i] = lambda / (2.0 * pesos[i]);
+                    }
                     break;
                 }
             }

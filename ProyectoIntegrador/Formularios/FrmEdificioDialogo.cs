@@ -2,7 +2,6 @@ using ProyectoIntegrador.Clases;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>Ventana emergente para crear o editar un edificio.</summary>
     public partial class FrmEdificioDialogo : Form
     {
         public int Id { get; }

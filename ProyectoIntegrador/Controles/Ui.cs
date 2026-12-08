@@ -1,8 +1,6 @@
-using System.Globalization;
 
 namespace ProyectoIntegrador.Controles
 {
-    /// <summary>Fábrica de controles con el estilo visual de EcoFacility.</summary>
     public static class Ui
     {
         public static readonly Color Azul = Color.FromArgb(24, 76, 120);
@@ -17,7 +15,6 @@ namespace ProyectoIntegrador.Controles
             return new Font(negrita ? "Segoe UI Semibold" : "Segoe UI", tam, negrita ? FontStyle.Bold : FontStyle.Regular);
         }
 
-        /// <summary>Tabla de diseño. Cada token es un tamaño absoluto ("46") o porcentual ("50%").</summary>
         public static TableLayoutPanel Layout(string columnas, string filas)
         {
             TableLayoutPanel t = new TableLayoutPanel { Dock = DockStyle.Fill, Margin = Padding.Empty };
@@ -26,7 +23,7 @@ namespace ProyectoIntegrador.Controles
             {
                 string s = token.Trim();
                 bool pct = s.EndsWith("%");
-                float v = float.Parse(s.TrimEnd('%'), CultureInfo.InvariantCulture);
+                float v = float.Parse(s.TrimEnd('%'));
                 t.ColumnStyles.Add(new ColumnStyle(pct ? SizeType.Percent : SizeType.Absolute, v));
             }
             t.ColumnCount = t.ColumnStyles.Count;
@@ -35,7 +32,7 @@ namespace ProyectoIntegrador.Controles
             {
                 string s = token.Trim();
                 bool pct = s.EndsWith("%");
-                float v = float.Parse(s.TrimEnd('%'), CultureInfo.InvariantCulture);
+                float v = float.Parse(s.TrimEnd('%'));
                 t.RowStyles.Add(new RowStyle(pct ? SizeType.Percent : SizeType.Absolute, v));
             }
             t.RowCount = t.RowStyles.Count;
@@ -61,7 +58,6 @@ namespace ProyectoIntegrador.Controles
             return b;
         }
 
-        /// <summary>Habilita Esc para cerrar el formulario y, opcionalmente, un botón visible "Volver".</summary>
         public static void HabilitarVolver(Form formulario, bool botonVisible)
         {
             formulario.KeyPreview = true;
@@ -187,7 +183,6 @@ namespace ProyectoIntegrador.Controles
             return p;
         }
 
-        /// <summary>Tarjeta de indicador: título pequeño arriba y valor grande abajo.</summary>
         public static Panel Tarjeta(string titulo, Color color, out Label valor)
         {
             TableLayoutPanel t = Layout("100%", "22,100%");

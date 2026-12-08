@@ -21,7 +21,7 @@ namespace ProyectoIntegrador.Infraestructure
         {
             if (string.IsNullOrWhiteSpace(instalacion.Nombre))
             {
-                throw new ReglaNegocioException("La instalación debe tener un nombre.");
+                throw new InvalidOperationException("La instalación debe tener un nombre.");
             }
 
             if (Exist(instalacion.Id))
@@ -39,7 +39,7 @@ namespace ProyectoIntegrador.Infraestructure
         {
             if (_tieneZonas(id))
             {
-                throw new ReglaNegocioException("No se puede eliminar la instalación: aún tiene zonas registradas. Elimine primero sus zonas.");
+                throw new InvalidOperationException("No se puede eliminar la instalación: aún tiene zonas registradas. Elimine primero sus zonas.");
             }
             Delete(id);
             Commit();

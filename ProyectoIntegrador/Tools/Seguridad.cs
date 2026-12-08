@@ -3,7 +3,6 @@ using System.Text;
 
 namespace ProyectoIntegrador.Tools
 {
-    /// <summary>Contraseñas con sal aleatoria y PBKDF2-SHA256. Nunca se guarda la contraseña en texto plano.</summary>
     public static class Seguridad
     {
         private const int Iteraciones = 100_000;

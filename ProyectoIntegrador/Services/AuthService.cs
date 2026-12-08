@@ -5,7 +5,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Services
 {
-    /// <summary>Registro e inicio de sesión de usuarios. El primer usuario debe ser el Administrador.</summary>
     public class AuthService
     {
         private readonly RepositoryUsuario _repo;
@@ -24,35 +23,35 @@ namespace ProyectoIntegrador.Services
 
             if (!Regex.IsMatch(nombreUsuario, @"^[A-Za-z0-9._-]{3,30}$"))
             {
-                throw new ReglaNegocioException("El usuario debe tener entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo.");
+                throw new InvalidOperationException("El usuario debe tener entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo.");
             }
             if (nombreCompleto.Length == 0)
             {
-                throw new ReglaNegocioException("Escriba el nombre completo.");
+                throw new InvalidOperationException("Escriba el nombre completo.");
             }
             if (contrasena.Length < 6)
             {
-                throw new ReglaNegocioException("La contraseña debe tener al menos 6 caracteres.");
+                throw new InvalidOperationException("La contraseña debe tener al menos 6 caracteres.");
             }
             if (contrasena != confirmacion)
             {
-                throw new ReglaNegocioException("La contraseña y su confirmación no coinciden.");
+                throw new InvalidOperationException("La contraseña y su confirmación no coinciden.");
             }
             if (_repo.BuscarPorNombre(nombreUsuario) != null)
             {
-                throw new ReglaNegocioException("Ese nombre de usuario ya está registrado.");
+                throw new InvalidOperationException("Ese nombre de usuario ya está registrado.");
             }
             if (rol != Roles.Administrador && rol != Roles.Usuario)
             {
-                throw new ReglaNegocioException("Rol no válido.");
+                throw new InvalidOperationException("Rol no válido.");
             }
             if (rol == Roles.Usuario && !Sesion.EsAdministrador)
             {
-                throw new ReglaNegocioException("Solo un administrador puede registrar usuarios.");
+                throw new InvalidOperationException("Solo un administrador puede registrar usuarios.");
             }
             if (rol == Roles.Administrador && HayAdministrador)
             {
-                throw new ReglaNegocioException("Ya existe un administrador configurado.");
+                throw new InvalidOperationException("Ya existe un administrador configurado.");
             }
 
             string sal = Seguridad.NuevaSal();
@@ -71,7 +70,6 @@ namespace ProyectoIntegrador.Services
             return usuario;
         }
 
-        /// <summary>Devuelve el usuario si las credenciales son correctas; si no, null.</summary>
         public Usuario? Autenticar(string nombreUsuario, string contrasena)
         {
             Usuario? u = _repo.BuscarPorNombre(Limpiar(nombreUsuario));

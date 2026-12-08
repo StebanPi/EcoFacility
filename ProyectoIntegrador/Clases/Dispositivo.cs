@@ -31,9 +31,9 @@ namespace ProyectoIntegrador.Clases
             return new Dispositivo();
         }
 
-        public static Dispositivo Create(string textCsv)
+        public static Dispositivo Create(string text)
         {
-            return Deserialize(textCsv);
+            return Deserialize(text);
         }
 
         public static string Serialize(Dispositivo obj)
@@ -41,9 +41,9 @@ namespace ProyectoIntegrador.Clases
             return $"{obj.Id}{Configuration.Separator}{obj.ZonaId}{Configuration.Separator}{obj.Nombre}{Configuration.Separator}{obj.Tipo}{Configuration.Separator}{obj.Estado}{Configuration.Separator}{obj.ConsumoWatts}";
         }
 
-        public static Dispositivo Deserialize(string textSCV)
+        public static Dispositivo Deserialize(string text)
         {
-            string[] parts = textSCV.Split(Configuration.Separator);
+            string[] parts = text.Split(Configuration.Separator);
             return new Dispositivo
             {
                 Id = int.Parse(parts[0]),

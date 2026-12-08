@@ -5,10 +5,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>
-    /// Registro de usuarios. Con primerAdministrador = true se usa en la configuración inicial
-    /// y crea la cuenta del Administrador; en los demás casos crea usuarios normales.
-    /// </summary>
     public partial class FrmRegistroUsuario : Form
     {
         private readonly AuthService _auth = new AuthService(new RepositoryUsuario());
@@ -54,7 +50,7 @@ namespace ProyectoIntegrador.Formularios
                 NombreUsuario = u.NombreUsuario;
                 DialogResult = DialogResult.OK;
             }
-            catch (ReglaNegocioException ex)
+            catch (Exception ex)
             {
                 _lblInfo.Text = ex.Message;
             }

@@ -2,68 +2,52 @@ using ProyectoIntegrador.Clases;
 
 namespace ProyectoIntegrador.Estructuras
 {
-    /// <summary>
-    /// Min-heap (PriorityQueue) de alertas: sale primero la más severa y,
-    /// a igual severidad, la más antigua. Enqueue/Dequeue: O(log n).
-    /// </summary>
     public class ColaAlertas
     {
-        private readonly PriorityQueue<Alerta, (int Prioridad, DateTime Fecha)> _heap = new();
-        private readonly object _lock = new();
+        private readonly List<Alerta> _alertas = new();
 
-        public int Count
-        {
-            get { lock (_lock) { return _heap.Count; } }
-        }
+        public int Count => _alertas.Count;
 
         public void Encolar(Alerta alerta)
         {
-            lock (_lock)
-            {
-                _heap.Enqueue(alerta, (-(int)alerta.Severidad, alerta.FechaHora));
-            }
+            _alertas.Add(alerta);
         }
 
         public bool TryDesencolar(out Alerta? alerta)
         {
-            lock (_lock)
-            {
-                if (_heap.TryDequeue(out Alerta? a, out _))
-                {
-                    alerta = a;
-                    return true;
-                }
-            }
-            alerta = null;
-            return false;
+            alerta = ObtenerMasUrgente();
+            if (alerta == null)
+                return false;
+
+            _alertas.Remove(alerta);
+            return true;
         }
 
         public Alerta? Peek()
         {
-            lock (_lock)
-            {
-                return _heap.TryPeek(out Alerta? a, out _) ? a : null;
-            }
+            return ObtenerMasUrgente();
         }
 
-        /// <summary>Copia ordenada por prioridad (sin alterar la cola).</summary>
         public List<Alerta> Snapshot()
         {
-            lock (_lock)
-            {
-                return _heap.UnorderedItems
-                    .OrderBy(x => x.Priority)
-                    .Select(x => x.Element)
-                    .ToList();
-            }
+            return OrdenarAlertas().ToList();
         }
 
         public void Limpiar()
         {
-            lock (_lock)
-            {
-                _heap.Clear();
-            }
+            _alertas.Clear();
+        }
+
+        private IEnumerable<Alerta> OrdenarAlertas()
+        {
+            return _alertas
+                .OrderByDescending(a => (int)a.Severidad)
+                .ThenBy(a => a.FechaHora);
+        }
+
+        private Alerta? ObtenerMasUrgente()
+        {
+            return OrdenarAlertas().FirstOrDefault();
         }
     }
 }

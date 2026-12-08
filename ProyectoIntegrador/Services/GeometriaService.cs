@@ -7,10 +7,6 @@ namespace ProyectoIntegrador.Services
         public const double AnchoPlano = 100.0;
         public const double AltoPlano = 60.0;
 
-        /// <summary>
-        /// Asigna posición y tamaño por defecto a las zonas que aún no tienen geometría:
-        /// una fila por instalación, zonas de 12×8 m separadas 4 m. Devuelve true si cambió algo.
-        /// </summary>
         public static bool AsegurarGeometria(IEnumerable<Zona> zonas)
         {
             bool cambio = false;

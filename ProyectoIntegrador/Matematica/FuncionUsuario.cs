@@ -1,118 +1,69 @@
-using System.Globalization;
-using ProyectoIntegrador.Tools;
-using Nodo = System.Func<double, double, double, double>;
 
 namespace ProyectoIntegrador.Matematica
 {
-    /// <summary>
-    /// Función escrita como texto por el usuario. Hay dos usos:
-    ///  - Modelo de consumo f(t, o, T):  t = hora (0-24), o = ocupación (0-1), T = temperatura (°C).
-    ///      Ej.: 1.5 + 10*o*(0.5 + 0.5*sin(pi*(t-8)/12)) + 0.05*(T-24)^2
-    ///  - Componentes del campo de flujo F(x, y) = (Fx, Fy):  x, y = posición en la zona (metros).
-    ///      Ej.: 0.8*x   y   -0.3*y
-    /// Las variables distinguen mayúsculas (t y T son distintas).
-    /// Operadores: + - * / ^ y paréntesis. Funciones: sin cos tan asin acos atan exp ln log sqrt abs min max pow.
-    /// Constantes: pi, e. El separador decimal es el punto.
-    ///
-    /// Se analiza con un analizador descendente recursivo (sin usar eval ni código dinámico) y se compila a
-    /// delegados, de modo que evaluarla miles de veces (integrales, gradiente) es barato.
-    /// Un error de sintaxis o de dominio lanza <see cref="ReglaNegocioException"/> con un mensaje legible.
-    /// </summary>
     public sealed class FuncionUsuario
     {
         public const int LargoMaximo = 300;
 
-        private enum Uso
-        {
-            Modelo,
-            Campo
-        }
-
-        // La posición en el arreglo es el argumento del delegado; "" = argumento no usado
         private static readonly string[] VariablesModelo = { "t", "o", "T" };
         private static readonly string[] VariablesCampo = { "x", "y", "" };
 
-        private readonly Nodo _nodo;
+        private readonly Func<double, double, double, double> _nodo;
 
         public string Texto { get; }
 
-        private FuncionUsuario(string texto, Nodo nodo)
+        private FuncionUsuario(string texto, Func<double, double, double, double> nodo)
         {
             Texto = texto;
             _nodo = nodo;
         }
 
-        /// <summary>Evalúa un modelo f(t, o, T).</summary>
-        public double Evaluar(double t, double ocupacion, double temperatura)
-        {
-            return _nodo(t, ocupacion, temperatura);
-        }
+        public double Evaluar(double t, double o, double T) => _nodo(t, o, T);
 
-        /// <summary>Evalúa una componente de campo F(x, y).</summary>
-        public double EvaluarXY(double x, double y)
-        {
-            return _nodo(x, y, 0);
-        }
+        public double EvaluarXY(double x, double y) => _nodo(x, y, 0);
 
-        /// <summary>Convierte el texto en un modelo f(t, o, T). Rechaza sintaxis inválida y funciones no definidas en el rango de uso.</summary>
-        public static FuncionUsuario Compilar(string? texto)
-        {
-            return Crear(texto, Uso.Modelo);
-        }
+        public static FuncionUsuario Compilar(string? texto) => Crear(texto, esCampo: false);
 
-        /// <summary>Convierte el texto en una componente de campo (Fx o Fy) que depende de x e y.</summary>
-        public static FuncionUsuario CompilarCampo(string? texto)
-        {
-            return Crear(texto, Uso.Campo);
-        }
+        public static FuncionUsuario CompilarCampo(string? texto) => Crear(texto, esCampo: true);
 
-        private static FuncionUsuario Crear(string? texto, Uso uso)
+        private static FuncionUsuario Crear(string? texto, bool esCampo)
         {
             if (string.IsNullOrWhiteSpace(texto))
             {
-                throw new ReglaNegocioException(uso == Uso.Modelo
-                    ? "Escriba una función, por ejemplo: 2 + 10*o*sin(pi*t/24)"
-                    : "Escriba la componente del campo, por ejemplo: 0.8*x");
+                throw new InvalidOperationException(esCampo
+                    ? "Escriba la componente del campo, por ejemplo: 0.8*x"
+                    : "Escriba una función, por ejemplo: 2 + 10*o*sin(pi*t/24)");
             }
 
-            string limpio = Normalizar(texto.Trim());
+            string limpio = texto.Trim()
+                .Replace('−', '-').Replace('–', '-')
+                .Replace('×', '*').Replace('·', '*').Replace('÷', '/');
+
             if (limpio.Length > LargoMaximo)
             {
-                throw new ReglaNegocioException($"La función es demasiado larga (máximo {LargoMaximo} caracteres).");
+                throw new InvalidOperationException($"La función es demasiado larga (máximo {LargoMaximo} caracteres).");
             }
 
-            string[] variables = uso == Uso.Modelo ? VariablesModelo : VariablesCampo;
-            Nodo nodo = new Analizador(limpio, variables).AnalizarTodo();
+            string[] variables = esCampo ? VariablesCampo : VariablesModelo;
+            var nodo = new Analizador(limpio, variables).AnalizarTodo();
             FuncionUsuario f = new FuncionUsuario(limpio, nodo);
-            f.ValidarDominio(uso);
+            f.ValidarDominio(esCampo);
             return f;
         }
 
-        /// <summary>Acepta los símbolos matemáticos que suele escribir una persona (−, ×, ÷, ·).</summary>
-        private static string Normalizar(string texto)
+        private void ValidarDominio(bool esCampo)
         {
-            return texto.Replace('−', '-').Replace('–', '-').Replace('×', '*').Replace('·', '*').Replace('÷', '/');
-        }
-
-        /// <summary>
-        /// Comprueba que el resultado sea un número finito en una malla del rango de uso para detectar
-        /// divisiones por cero, raíces negativas, etc.
-        /// Modelo: t en 0..24, o en 0..1, T en 10..45 °C.  Campo: x en 0..60 m, y en 0..40 m (tamaño máximo de una zona).
-        /// </summary>
-        private void ValidarDominio(Uso uso)
-        {
-            if (uso == Uso.Campo)
+            if (esCampo)
             {
                 for (int ix = 0; ix <= 12; ix++)
                 {
                     for (int iy = 0; iy <= 8; iy++)
                     {
-                        double x = ix * 5.0;
-                        double y = iy * 5.0;
+                        double x = ix * 5.0, y = iy * 5.0;
                         if (!double.IsFinite(_nodo(x, y, 0)))
                         {
-                            throw new ReglaNegocioException(
-                                $"La expresión no da un número válido para x={x.ToString(CultureInfo.InvariantCulture)}, y={y.ToString(CultureInfo.InvariantCulture)} " +
+                            throw new InvalidOperationException(
+                                $"La expresión no da un número válido para x={x.ToString()}, y={y.ToString()} " +
                                 "(división por cero, raíz o logaritmo de un valor no permitido).");
                         }
                     }
@@ -129,11 +80,10 @@ namespace ProyectoIntegrador.Matematica
                 {
                     foreach (double temp in temperaturas)
                     {
-                        double v = _nodo(hora, ocup, temp);
-                        if (!double.IsFinite(v))
+                        if (!double.IsFinite(_nodo(hora, ocup, temp)))
                         {
-                            throw new ReglaNegocioException(
-                                $"La función no da un número válido para t={hora}, o={ocup.ToString(CultureInfo.InvariantCulture)}, T={temp.ToString(CultureInfo.InvariantCulture)} " +
+                            throw new InvalidOperationException(
+                                $"La función no da un número válido para t={hora}, o={ocup.ToString()}, T={temp.ToString()} " +
                                 "(división por cero, raíz o logaritmo de un valor no permitido).");
                         }
                     }
@@ -141,32 +91,8 @@ namespace ProyectoIntegrador.Matematica
             }
         }
 
-        // ------------------------------------------------------------------ analizador
-
         private sealed class Analizador
         {
-            private static readonly Dictionary<string, Func<double, double>> Unarias = new()
-            {
-                ["sin"] = Math.Sin,
-                ["cos"] = Math.Cos,
-                ["tan"] = Math.Tan,
-                ["asin"] = Math.Asin,
-                ["acos"] = Math.Acos,
-                ["atan"] = Math.Atan,
-                ["exp"] = Math.Exp,
-                ["ln"] = Math.Log,
-                ["log"] = Math.Log10,
-                ["sqrt"] = Math.Sqrt,
-                ["abs"] = Math.Abs
-            };
-
-            private static readonly Dictionary<string, Func<double, double, double>> Binarias = new()
-            {
-                ["min"] = Math.Min,
-                ["max"] = Math.Max,
-                ["pow"] = Math.Pow
-            };
-
             private readonly string _s;
             private readonly string[] _variables;
             private int _i;
@@ -177,36 +103,29 @@ namespace ProyectoIntegrador.Matematica
                 _variables = variables;
             }
 
-            public Nodo AnalizarTodo()
+            public Func<double, double, double, double> AnalizarTodo()
             {
-                Nodo nodo = Expresion();
+                var nodo = Expresion();
                 SaltarEspacios();
                 if (_i < _s.Length)
                 {
-                    if (_s[_i] == ')')
-                    {
-                        throw Error("Sobra un paréntesis de cierre");
-                    }
-                    throw Error($"Falta un operador (+ - * / ^) antes de «{_s[_i]}»");
+                    throw Error(_s[_i] == ')'
+                        ? "Sobra un paréntesis de cierre"
+                        : $"Falta un operador (+ - * / ^) antes de «{_s[_i]}»");
                 }
                 return nodo;
             }
 
-            private ReglaNegocioException Error(string mensaje)
-            {
-                return new ReglaNegocioException($"{mensaje} (posición {_i + 1}).");
-            }
+            private InvalidOperationException Error(string mensaje) => new($"{mensaje} (posición {_i + 1}).");
 
             private void SaltarEspacios()
             {
-                while (_i < _s.Length && char.IsWhiteSpace(_s[_i]))
-                {
-                    _i++;
-                }
+                while (_i < _s.Length && char.IsWhiteSpace(_s[_i])) _i++;
             }
 
             private bool Coincide(char c)
             {
+                SaltarEspacios();
                 if (_i < _s.Length && _s[_i] == c)
                 {
                     _i++;
@@ -215,146 +134,88 @@ namespace ProyectoIntegrador.Matematica
                 return false;
             }
 
-            // expresión := término (('+' | '-') término)*
-            private Nodo Expresion()
+            private Func<double, double, double, double> Expresion()
             {
-                Nodo izq = Termino();
-                while (true)
+                var izq = Termino();
+                while (Coincide('+') || Coincide('-'))
                 {
-                    SaltarEspacios();
-                    if (Coincide('+'))
-                    {
-                        Nodo a = izq;
-                        Nodo b = Termino();
-                        izq = (t, o, tc) => a(t, o, tc) + b(t, o, tc);
-                    }
-                    else if (Coincide('-'))
-                    {
-                        Nodo a = izq;
-                        Nodo b = Termino();
-                        izq = (t, o, tc) => a(t, o, tc) - b(t, o, tc);
-                    }
-                    else
-                    {
-                        return izq;
-                    }
+                    bool suma = _s[_i - 1] == '+';
+                    var a = izq;
+                    var b = Termino();
+                    izq = suma ? (t, o, tc) => a(t, o, tc) + b(t, o, tc) : (t, o, tc) => a(t, o, tc) - b(t, o, tc);
                 }
+                return izq;
             }
 
-            // término := unario (('*' | '/') unario)*
-            private Nodo Termino()
+            private Func<double, double, double, double> Termino()
             {
-                Nodo izq = Unario();
-                while (true)
+                var izq = Unario();
+                while (Coincide('*') || Coincide('/'))
                 {
-                    SaltarEspacios();
-                    if (Coincide('*'))
-                    {
-                        Nodo a = izq;
-                        Nodo b = Unario();
-                        izq = (t, o, tc) => a(t, o, tc) * b(t, o, tc);
-                    }
-                    else if (Coincide('/'))
-                    {
-                        Nodo a = izq;
-                        Nodo b = Unario();
-                        izq = (t, o, tc) => a(t, o, tc) / b(t, o, tc);
-                    }
-                    else
-                    {
-                        return izq;
-                    }
+                    bool mult = _s[_i - 1] == '*';
+                    var a = izq;
+                    var b = Unario();
+                    izq = mult ? (t, o, tc) => a(t, o, tc) * b(t, o, tc) : (t, o, tc) => a(t, o, tc) / b(t, o, tc);
                 }
+                return izq;
             }
 
-            // unario := ('-' | '+') unario | potencia      (así -2^2 = -(2^2) = -4)
-            private Nodo Unario()
+            private Func<double, double, double, double> Unario()
             {
-                SaltarEspacios();
                 if (Coincide('-'))
                 {
-                    Nodo a = Unario();
+                    var a = Unario();
                     return (t, o, tc) => -a(t, o, tc);
                 }
-                if (Coincide('+'))
-                {
-                    return Unario();
-                }
-                return Potencia();
+                return Coincide('+') ? Unario() : Potencia();
             }
 
-            // potencia := primario ('^' unario)?           (asociativa a la derecha: 2^3^2 = 2^(3^2))
-            private Nodo Potencia()
+            private Func<double, double, double, double> Potencia()
             {
-                Nodo baseNodo = Primario();
-                SaltarEspacios();
+                var baseNodo = Primario();
                 if (Coincide('^'))
                 {
-                    Nodo exponente = Unario();
+                    var exponente = Unario();
                     return (t, o, tc) => Math.Pow(baseNodo(t, o, tc), exponente(t, o, tc));
                 }
                 return baseNodo;
             }
 
-            // primario := número | nombre | nombre '(' argumentos ')' | '(' expresión ')'
-            private Nodo Primario()
+            private Func<double, double, double, double> Primario()
             {
                 SaltarEspacios();
-                if (_i >= _s.Length)
-                {
-                    throw Error("La expresión está incompleta");
-                }
+                if (_i >= _s.Length) throw Error("La expresión está incompleta");
 
                 char actual = _s[_i];
-                if (char.IsDigit(actual) || actual == '.')
-                {
-                    return Numero();
-                }
-                if (char.IsLetter(actual) || actual == '_')
-                {
-                    return Nombre();
-                }
+                if (char.IsDigit(actual) || actual == '.') return Numero();
+                if (char.IsLetter(actual) || actual == '_') return Nombre();
                 if (Coincide('('))
                 {
-                    Nodo interno = Expresion();
-                    SaltarEspacios();
-                    if (!Coincide(')'))
-                    {
-                        throw Error("Falta cerrar el paréntesis");
-                    }
+                    var interno = Expresion();
+                    if (!Coincide(')')) throw Error("Falta cerrar el paréntesis");
                     return interno;
                 }
                 throw Error($"Carácter inesperado «{actual}»");
             }
 
-            private Nodo Numero()
+            private Func<double, double, double, double> Numero()
             {
                 int inicio = _i;
-                while (_i < _s.Length && (char.IsDigit(_s[_i]) || _s[_i] == '.'))
-                {
-                    _i++;
-                }
+                while (_i < _s.Length && (char.IsDigit(_s[_i]) || _s[_i] == '.')) _i++;
 
-                // notación científica: 1.5e-3 (solo si después de la e viene un dígito)
                 if (_i < _s.Length && (_s[_i] == 'e' || _s[_i] == 'E'))
                 {
                     int j = _i + 1;
-                    if (j < _s.Length && (_s[j] == '+' || _s[j] == '-'))
-                    {
-                        j++;
-                    }
+                    if (j < _s.Length && (_s[j] == '+' || _s[j] == '-')) j++;
                     if (j < _s.Length && char.IsDigit(_s[j]))
                     {
-                        while (j < _s.Length && char.IsDigit(_s[j]))
-                        {
-                            j++;
-                        }
+                        while (j < _s.Length && char.IsDigit(_s[j])) j++;
                         _i = j;
                     }
                 }
 
                 string texto = _s.Substring(inicio, _i - inicio);
-                if (!double.TryParse(texto, NumberStyles.Float, CultureInfo.InvariantCulture, out double valor))
+                if (!double.TryParse(texto, out double valor))
                 {
                     _i = inicio;
                     throw Error($"Número no válido «{texto}»");
@@ -362,80 +223,65 @@ namespace ProyectoIntegrador.Matematica
                 return (t, o, tc) => valor;
             }
 
-            private Nodo Nombre()
+            private Func<double, double, double, double> Nombre()
             {
                 int inicio = _i;
-                while (_i < _s.Length && (char.IsLetterOrDigit(_s[_i]) || _s[_i] == '_'))
-                {
-                    _i++;
-                }
+                while (_i < _s.Length && (char.IsLetterOrDigit(_s[_i]) || _s[_i] == '_')) _i++;
                 string nombre = _s.Substring(inicio, _i - inicio);
-                SaltarEspacios();
 
-                // llamada a función
-                if (_i < _s.Length && _s[_i] == '(')
+                if (Coincide('('))
                 {
-                    _i++;
-                    List<Nodo> argumentos = new();
-                    SaltarEspacios();
+                    List<Func<double, double, double, double>> args = new();
                     if (!Coincide(')'))
                     {
-                        do
-                        {
-                            argumentos.Add(Expresion());
-                            SaltarEspacios();
-                        }
-                        while (Coincide(','));
-
-                        if (!Coincide(')'))
-                        {
-                            throw Error("Falta cerrar el paréntesis de la función");
-                        }
+                        do { args.Add(Expresion()); } while (Coincide(','));
+                        if (!Coincide(')')) throw Error("Falta cerrar el paréntesis de la función");
                     }
-                    return Funcion(nombre, argumentos, inicio);
+                    return Funcion(nombre, args, inicio);
                 }
 
-                // variables (distinguen mayúsculas): la posición indica qué argumento del delegado leer
-                switch (Array.IndexOf(_variables, nombre))
-                {
-                    case 0:
-                        return (t, o, tc) => t;
-                    case 1:
-                        return (t, o, tc) => o;
-                    case 2:
-                        return (t, o, tc) => tc;
-                }
+                int varIdx = Array.IndexOf(_variables, nombre);
+                if (varIdx == 0) return (t, o, tc) => t;
+                if (varIdx == 1) return (t, o, tc) => o;
+                if (varIdx == 2) return (t, o, tc) => tc;
 
-                // constantes
-                switch (nombre.ToLowerInvariant())
-                {
-                    case "pi":
-                        return (t, o, tc) => Math.PI;
-                    case "e":
-                        return (t, o, tc) => Math.E;
-                }
+                string lower = nombre.ToLowerInvariant();
+                if (lower == "pi") return (t, o, tc) => Math.PI;
+                if (lower == "e") return (t, o, tc) => Math.E;
 
                 _i = inicio;
                 string disponibles = string.Join(", ", _variables.Where(v => v.Length > 0));
                 throw Error($"«{nombre}» no se reconoce. Use las variables {disponibles} o las constantes pi, e");
             }
 
-            private Nodo Funcion(string nombre, List<Nodo> argumentos, int posicion)
+            private Func<double, double, double, double> Funcion(string nombre, List<Func<double, double, double, double>> args, int posicion)
             {
                 string clave = nombre.ToLowerInvariant();
-
-                if (Unarias.TryGetValue(clave, out Func<double, double>? unaria))
+                Func<double, double>? unaria = clave switch
                 {
-                    ExigirArgumentos(nombre, argumentos, 1, posicion);
-                    Nodo x = argumentos[0];
+                    "sin" => Math.Sin, "cos" => Math.Cos, "tan" => Math.Tan,
+                    "asin" => Math.Asin, "acos" => Math.Acos, "atan" => Math.Atan,
+                    "exp" => Math.Exp, "ln" => Math.Log, "log" => Math.Log10,
+                    "sqrt" => Math.Sqrt, "abs" => Math.Abs,
+                    _ => null
+                };
+                if (unaria != null)
+                {
+                    ExigirArgumentos(nombre, args.Count, 1, posicion);
+                    var x = args[0];
                     return (t, o, tc) => unaria(x(t, o, tc));
                 }
 
-                if (Binarias.TryGetValue(clave, out Func<double, double, double>? binaria))
+                Func<double, double, double>? binaria = clave switch
                 {
-                    ExigirArgumentos(nombre, argumentos, 2, posicion);
-                    Nodo x = argumentos[0];
-                    Nodo y = argumentos[1];
+                    "min" => Math.Min, "max" => Math.Max, "pow" => Math.Pow,
+                    _ => null
+                };
+                if (binaria != null)
+                {
+                    ExigirArgumentos(nombre, args.Count, 2, posicion);
+                    var x = args[0];
+                    var y = args[1];
                     return (t, o, tc) => binaria(x(t, o, tc), y(t, o, tc));
                 }
 
@@ -443,9 +289,9 @@ namespace ProyectoIntegrador.Matematica
                 throw Error($"La función «{nombre}» no existe. Disponibles: sin cos tan asin acos atan exp ln log sqrt abs min max pow");
             }
 
-            private void ExigirArgumentos(string nombre, List<Nodo> argumentos, int esperado, int posicion)
+            private void ExigirArgumentos(string nombre, int actual, int esperado, int posicion)
             {
-                if (argumentos.Count != esperado)
+                if (actual != esperado)
                 {
                     _i = posicion;
                     throw Error($"«{nombre}» necesita {esperado} argumento{(esperado == 1 ? string.Empty : "s")}");

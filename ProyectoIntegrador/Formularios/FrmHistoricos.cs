@@ -8,7 +8,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>Búsqueda, ordenamiento y clasificación de históricos, con procesamiento asíncrono.</summary>
     public partial class FrmHistoricos : Form
     {
         private RepositoryLectura _repo = null!;
@@ -45,7 +44,6 @@ namespace ProyectoIntegrador.Formularios
 
         private IProgress<int> NuevoProgreso()
         {
-            // Se crea en el hilo de UI: Progress<T> publica las actualizaciones en ese mismo hilo
             return new Progress<int>(p => _barra.Value = Math.Clamp(p, 0, 100));
         }
 
@@ -76,24 +74,20 @@ namespace ProyectoIntegrador.Formularios
         {
             Stopwatch reloj = Stopwatch.StartNew();
 
-            // 1) Búsqueda binaria del rango de fechas sobre la lista ordenada: O(log n)
             DateTime hasta = _dtpHasta.Value.Date.AddDays(1).AddTicks(-1);
             List<Lectura> lista = HistoricoService.FiltrarRango(_todas, _dtpDesde.Value.Date, hasta);
 
-            // 2) Filtro por dispositivo
             if (int.TryParse(_txtDispositivo.Text.Trim(), out int dispositivoId))
             {
                 lista = lista.Where(l => l.DispositivoId == dispositivoId).ToList();
             }
 
-            // 3) Clasificación por nivel de consumo
             if (_cmbNivel.SelectedIndex > 0)
             {
                 string nivel = _cmbNivel.SelectedItem?.ToString() ?? "Normal";
                 lista = HistoricoService.ClasificarPorNivel(lista)[nivel];
             }
 
-            // 4) Ordenamiento (Merge Sort propio)
             switch (_cmbOrden.SelectedIndex)
             {
                 case 1:
@@ -155,6 +149,11 @@ namespace ProyectoIntegrador.Formularios
             {
                 _lblEstado.Text = "Generación cancelada: no se guardó nada.";
             }
+            catch (Exception ex)
+            {
+                _lblEstado.Text = "Error al generar histórico.";
+                MessageBox.Show(ex.Message, "Históricos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
             finally
             {
                 _cts.Dispose();
@@ -210,6 +209,11 @@ namespace ProyectoIntegrador.Formularios
             catch (OperationCanceledException)
             {
                 _lblEstado.Text = "Procesamiento cancelado.";
+            }
+            catch (Exception ex)
+            {
+                _lblEstado.Text = "Error al procesar histórico.";
+                MessageBox.Show(ex.Message, "Históricos", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

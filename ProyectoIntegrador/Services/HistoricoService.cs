@@ -2,10 +2,8 @@ using ProyectoIntegrador.Clases;
 
 namespace ProyectoIntegrador.Services
 {
-    /// <summary>Ordenamiento (Merge Sort propio), búsqueda binaria y clasificación de históricos.</summary>
     public static class HistoricoService
     {
-        // ---------- Ordenamiento: O(n log n), estable ----------
         public static List<Lectura> Ordenar(IEnumerable<Lectura> datos, Comparison<Lectura> comparador)
         {
             Lectura[] arr = datos.ToArray();
@@ -52,8 +50,6 @@ namespace ProyectoIntegrador.Services
             Array.Copy(t, lo, a, lo, hi - lo + 1);
         }
 
-        // ---------- Búsqueda binaria: O(log n). La lista DEBE estar ordenada por fecha ----------
-        /// <summary>Índice de la primera lectura con FechaHora >= fecha (Count si no hay).</summary>
         public static int PrimerIndiceDesde(IReadOnlyList<Lectura> ordenadaPorFecha, DateTime fecha)
         {
             int lo = 0, hi = ordenadaPorFecha.Count;
@@ -84,7 +80,6 @@ namespace ProyectoIntegrador.Services
             return resultado;
         }
 
-        // ---------- Agrupación y clasificación ----------
         public static Dictionary<int, List<Lectura>> AgruparPorDispositivo(IEnumerable<Lectura> datos)
         {
             Dictionary<int, List<Lectura>> grupos = new();
@@ -100,7 +95,6 @@ namespace ProyectoIntegrador.Services
             return grupos;
         }
 
-        /// <summary>Clasifica en "Bajo" (&lt; 50% del promedio), "Normal" y "Alto" (&gt; 150%).</summary>
         public static Dictionary<string, List<Lectura>> ClasificarPorNivel(IReadOnlyCollection<Lectura> datos)
         {
             Dictionary<string, List<Lectura>> r = new()

@@ -7,10 +7,8 @@ namespace ProyectoIntegrador.Services
 
     public record PlanAhorro(List<FilaPlan> Filas, double Lambda, double MetaKwh, bool Alcanzable, double CostoEsfuerzo);
 
-    /// <summary>Convierte una meta porcentual de ahorro en un reparto óptimo por zona (Lagrange).</summary>
     public static class PlanAhorroService
     {
-        /// <param name="maxReduccionPct">Tope de reducción por zona (% de su consumo actual).</param>
         public static PlanAhorro Calcular(IEnumerable<Zona> zonas, IReadOnlyDictionary<int, double> kwhPorZona,
             double metaPct, double maxReduccionPct = 40)
         {
@@ -24,7 +22,6 @@ namespace ProyectoIntegrador.Services
             double total = activas.Sum(z => kwhPorZona[z.Id]);
             double meta = total * metaPct / 100.0;
 
-            // Reducir en zonas con más ocupantes cuesta más (peso mayor)
             double[] pesos = activas.Select(z => 0.5 + Math.Max(z.Capacidad, 1) / 30.0).ToArray();
             double[] topes = activas.Select(z => kwhPorZona[z.Id] * maxReduccionPct / 100.0).ToArray();
 

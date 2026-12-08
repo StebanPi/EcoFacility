@@ -1,4 +1,3 @@
-using System.Globalization;
 using ProyectoIntegrador.Contracts;
 using ProyectoIntegrador.Tools;
 
@@ -11,7 +10,6 @@ namespace ProyectoIntegrador.Clases
         public string Nombre { get; set; } = string.Empty;
         public string Tipo { get; set; } = string.Empty;
 
-        // Geometría en metros dentro del plano del campus (0 = aún sin ubicar)
         public double X { get; set; }
         public double Y { get; set; }
         public double Ancho { get; set; }
@@ -38,22 +36,21 @@ namespace ProyectoIntegrador.Clases
             return new Zona();
         }
 
-        public static Zona Create(string textCsv)
+        public static Zona Create(string text)
         {
-            return Deserialize(textCsv);
+            return Deserialize(text);
         }
 
         public static string Serialize(Zona obj)
         {
             char s = Configuration.Separator;
-            CultureInfo c = CultureInfo.InvariantCulture;
             return $"{obj.Id}{s}{obj.InstalacionId}{s}{obj.Nombre}{s}{obj.Tipo}{s}" +
-                   $"{obj.X.ToString(c)}{s}{obj.Y.ToString(c)}{s}{obj.Ancho.ToString(c)}{s}{obj.Alto.ToString(c)}{s}{obj.Capacidad}";
+                   $"{obj.X.ToString()}{s}{obj.Y.ToString()}{s}{obj.Ancho.ToString()}{s}{obj.Alto.ToString()}{s}{obj.Capacidad}";
         }
 
-        public static Zona Deserialize(string textSCV)
+        public static Zona Deserialize(string text)
         {
-            string[] parts = textSCV.Split(Configuration.Separator);
+            string[] parts = text.Split(Configuration.Separator);
             Zona z = new Zona
             {
                 Id = int.Parse(parts[0]),
@@ -62,14 +59,12 @@ namespace ProyectoIntegrador.Clases
                 Tipo = parts[3]
             };
 
-            // Compatibilidad: los archivos antiguos solo traen 4 campos
             if (parts.Length >= 9)
             {
-                CultureInfo c = CultureInfo.InvariantCulture;
-                z.X = double.Parse(parts[4], c);
-                z.Y = double.Parse(parts[5], c);
-                z.Ancho = double.Parse(parts[6], c);
-                z.Alto = double.Parse(parts[7], c);
+                z.X = double.Parse(parts[4]);
+                z.Y = double.Parse(parts[5]);
+                z.Ancho = double.Parse(parts[6]);
+                z.Alto = double.Parse(parts[7]);
                 z.Capacidad = int.Parse(parts[8]);
             }
             return z;

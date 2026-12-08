@@ -2,7 +2,6 @@ using ProyectoIntegrador.Clases;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>Ventana emergente para crear o editar un espacio (zona).</summary>
     public partial class FrmZonaDialogo : Form
     {
         public int Id { get; }

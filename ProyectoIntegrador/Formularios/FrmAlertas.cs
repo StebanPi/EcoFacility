@@ -7,7 +7,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>Monitoreo en tiempo real (hilos de fondo + cola de eventos) y cola de alertas priorizadas (heap).</summary>
     public partial class FrmAlertas : Form
     {
         private readonly System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer { Interval = 500 };
@@ -41,7 +40,6 @@ namespace ProyectoIntegrador.Formularios
             List<Dispositivo> dispositivos = new RepositoryDispositivo().GetAll().ToList();
             Dictionary<int, int> zonaDe = dispositivos.ToDictionary(d => d.Id, d => d.ZonaId);
 
-            // Línea base de alertas = historial existente
             ServiciosApp.Alertas.Precargar(repoLecturas.GetAll());
 
             _monitor = new MonitorTiempoReal(dispositivos, repoLecturas, ServiciosApp.Alertas,
@@ -73,7 +71,6 @@ namespace ProyectoIntegrador.Formularios
             }
             catch (InvalidOperationException)
             {
-                // el formulario se está cerrando
             }
         }
 
@@ -86,7 +83,15 @@ namespace ProyectoIntegrador.Formularios
 
             _monitor.IntervaloMs = (int)_numIntervalo.Value;
             _monitor.ProbabilidadPico = (double)_numPico.Value / 100.0;
-            _monitor.Start();
+            try
+            {
+                _monitor.Start();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Alertas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             _btnIniciar.Enabled = false;
             _btnDetener.Enabled = true;

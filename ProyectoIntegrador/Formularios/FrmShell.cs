@@ -5,12 +5,10 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>Ventana principal con menú lateral (sidebar). Cada módulo se incrusta en el panel de contenido.</summary>
     public partial class FrmShell : Form
     {
         private Form? _actual;
 
-        /// <summary>true si el usuario pidió cerrar sesión (Program vuelve a mostrar el login).</summary>
         public bool CerrarSesionSolicitada { get; private set; }
 
         public FrmShell()
@@ -20,7 +18,6 @@ namespace ProyectoIntegrador.Formularios
             Usuario? usuario = Sesion.Actual;
             lblUsuario.Text = usuario == null ? string.Empty : $"👤 {usuario.NombreUsuario} · {usuario.Rol}";
 
-            // Solo el administrador puede configurar zonas y medidores
             if (!Sesion.EsAdministrador)
             {
                 btnConfig.Enabled = false;
@@ -42,12 +39,10 @@ namespace ProyectoIntegrador.Formularios
             };
             btnSalir.Click += (s, e) => Close();
 
-            // Al cerrar la ventana se cierra el módulo activo (detiene el monitor, guarda el mapa, etc.)
             FormClosing += (s, e) => _actual?.Close();
             Load += (s, e) => Abrir(btnRegistro, () => new FrmEdificios());
         }
 
-        /// <summary>Cierra el módulo anterior, marca el botón activo e incrusta el nuevo módulo en el panel.</summary>
         private void Abrir(Button boton, Func<Form> crear)
         {
             _actual?.Close();
@@ -63,7 +58,6 @@ namespace ProyectoIntegrador.Formularios
             modulo.FormBorderStyle = FormBorderStyle.None;
             modulo.Dock = DockStyle.Fill;
 
-            // El botón "Volver al menú" de los formularios antiguos ya no hace falta
             foreach (Button volver in modulo.Controls.OfType<Button>().Where(b => b.Text.StartsWith("←")))
             {
                 volver.Visible = false;
@@ -100,6 +94,10 @@ namespace ProyectoIntegrador.Formularios
                 {
                     int n = await ProcesadorHistoricos.GenerarAsync(dispositivos.GetAll().ToList(), new RepositoryLectura(), 30, DateTime.Today);
                     MessageBox.Show($"Se generaron {n:N0} lecturas.", "Datos de demostración", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Datos de demostración", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {

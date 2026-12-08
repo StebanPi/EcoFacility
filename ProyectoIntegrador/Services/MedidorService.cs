@@ -3,12 +3,10 @@ using ProyectoIntegrador.Infraestructure;
 
 namespace ProyectoIntegrador.Services
 {
-    /// <summary>Un medidor por zona y detección de consumo a partir de las lecturas de los dispositivos de la zona.</summary>
     public static class MedidorService
     {
         public static string CodigoPara(int zonaId) => $"MED-{zonaId:000}";
 
-        /// <summary>Crea los medidores que faltan (uno por zona) y elimina los de zonas que ya no existen. Devuelve cuántos creó.</summary>
         public static int AsegurarMedidores(IEnumerable<Zona> zonas, RepositoryMedidor repo)
         {
             List<Zona> lista = zonas.ToList();
@@ -41,10 +39,6 @@ namespace ProyectoIntegrador.Services
             return creados;
         }
 
-        /// <summary>
-        /// Estado de cada medidor (clave = id de zona). Hay consumo si en la ventana (ahora − ventana, ahora]
-        /// algún dispositivo de la zona registró kWh. Si además hay una alerta activa en la zona, el estado es Alerta.
-        /// </summary>
         public static Dictionary<int, LecturaMedidor> Evaluar(IEnumerable<Medidor> medidores, IEnumerable<Dispositivo> dispositivos,
             IEnumerable<Lectura> lecturas, DateTime ahora, TimeSpan ventana, ISet<int>? zonasConAlerta = null)
         {

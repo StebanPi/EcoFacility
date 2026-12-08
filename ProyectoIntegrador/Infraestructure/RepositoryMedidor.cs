@@ -26,15 +26,15 @@ namespace ProyectoIntegrador.Infraestructure
         {
             if (string.IsNullOrWhiteSpace(medidor.Codigo))
             {
-                throw new ReglaNegocioException("El medidor debe tener un código.");
+                throw new InvalidOperationException("El medidor debe tener un código.");
             }
             if (!_zonaExiste(medidor.ZonaId))
             {
-                throw new ReglaNegocioException($"La zona #{medidor.ZonaId} no existe.");
+                throw new InvalidOperationException($"La zona #{medidor.ZonaId} no existe.");
             }
             if (GetAll().Any(m => m.ZonaId == medidor.ZonaId && m.Id != medidor.Id))
             {
-                throw new ReglaNegocioException("Esa zona ya tiene un medidor asignado: solo se permite uno por zona.");
+                throw new InvalidOperationException("Esa zona ya tiene un medidor asignado: solo se permite uno por zona.");
             }
 
             if (Exist(medidor.Id))

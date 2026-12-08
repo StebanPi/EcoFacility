@@ -5,10 +5,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>
-    /// Configuración del administrador: medidores de las zonas y alta de usuarios.
-    /// Las zonas/espacios se crean y editan en el módulo Registro (un solo lugar para no duplicar).
-    /// </summary>
     public partial class FrmConfiguracion : Form
     {
         private readonly RepositoryInstalacion _repoI = new RepositoryInstalacion();
@@ -100,12 +96,18 @@ namespace ProyectoIntegrador.Formularios
             Medidor? m = _repoM.PorZona(id.Value);
             if (m == null) return;
 
-            m.Activo = !m.Activo;
-            _repoM.Guardar(m);
-            Refrescar();
+            try
+            {
+                m.Activo = !m.Activo;
+                _repoM.Guardar(m);
+                Refrescar();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Medidores", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
-        /// <summary>Solo el administrador puede dar de alta usuarios.</summary>
         private void NuevoUsuario()
         {
             if (!Sesion.EsAdministrador) return;
@@ -120,10 +122,22 @@ namespace ProyectoIntegrador.Formularios
 
         private void AsignarFaltantes()
         {
-            int creados = MedidorService.AsegurarMedidores(_repoZ.GetAll(), _repoM);
-            MessageBox.Show(creados == 0 ? "Todas las zonas ya tienen su medidor." : $"Se asignaron {creados} medidores.",
-                "Medidores", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            Refrescar();
+            try
+            {
+                int creados = MedidorService.AsegurarMedidores(_repoZ.GetAll(), _repoM);
+                MessageBox.Show(creados == 0 ? "Todas las zonas ya tienen su medidor." : $"Se asignaron {creados} medidores.",
+                    "Medidores", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Refrescar();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Medidores", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void _cmbFiltro_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

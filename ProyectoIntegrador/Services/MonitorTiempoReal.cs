@@ -5,11 +5,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Services
 {
-    /// <summary>
-    /// Pipeline productor-consumidor: sensores simulados → ColaEventos → procesador
-    /// (persiste por lotes, evalúa alertas y las encola en el heap).
-    /// Los eventos se disparan desde hilos de fondo: la UI debe usar BeginInvoke.
-    /// </summary>
     public class MonitorTiempoReal
     {
         private readonly IReadOnlyList<Dispositivo> _dispositivos;
@@ -56,7 +51,7 @@ namespace ProyectoIntegrador.Services
             List<Dispositivo> activos = _dispositivos.Where(d => d.Estado == "Encendido").ToList();
             if (activos.Count == 0)
             {
-                throw new ReglaNegocioException("No hay dispositivos encendidos para simular. Registre dispositivos primero.");
+                throw new InvalidOperationException("No hay dispositivos encendidos para simular. Registre dispositivos primero.");
             }
 
             _ultimoId = _repo.GetAll().Select(l => l.Id).DefaultIfEmpty(0).Max();
@@ -68,7 +63,6 @@ namespace ProyectoIntegrador.Services
             _consumidor = Task.Run(ConsumirAsync);
         }
 
-        /// <summary>La próxima lectura generada será un pico anómalo (útil para demostrar las alertas).</summary>
         public void ForzarPico()
         {
             _forzarPico = true;
@@ -88,7 +82,6 @@ namespace ProyectoIntegrador.Services
             _cts = null;
         }
 
-        /// <summary>Versión bloqueante (para FormClosing).</summary>
         public void Stop()
         {
             CancellationTokenSource? cts = _cts;
@@ -128,7 +121,6 @@ namespace ProyectoIntegrador.Services
             }
             catch (OperationCanceledException)
             {
-                // parada normal
             }
             finally
             {

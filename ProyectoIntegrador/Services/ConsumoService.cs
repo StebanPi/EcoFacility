@@ -3,7 +3,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Services
 {
-    /// <summary>Acumulación de consumo y costo por zona usando diccionarios (O(n)).</summary>
     public class ConsumoService
     {
         private readonly Dictionary<int, int> _zonaDeDispositivo = new();
@@ -51,7 +50,6 @@ namespace ProyectoIntegrador.Services
             return ConsumoKwhPorZona(desde, hasta).Values.Sum();
         }
 
-        /// <summary>Id de la zona con más consumo, o null si no hay lecturas.</summary>
         public int? ZonaMayorConsumo(DateTime? desde = null, DateTime? hasta = null)
         {
             Dictionary<int, double> porZona = ConsumoKwhPorZona(desde, hasta);

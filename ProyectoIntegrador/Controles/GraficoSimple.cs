@@ -2,7 +2,6 @@ using System.Drawing.Drawing2D;
 
 namespace ProyectoIntegrador.Controles
 {
-    /// <summary>Gráfico de barras o líneas dibujado con GDI+ (sin librerías externas).</summary>
     public class GraficoSimple : Control
     {
         private enum Modo { Ninguno, Barras, Lineas }
@@ -51,7 +50,6 @@ namespace ProyectoIntegrador.Controles
             _nombre2 = nombre2;
             Invalidate();
         }
-
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);

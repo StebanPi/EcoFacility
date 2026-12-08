@@ -1,11 +1,8 @@
+
 namespace ProyectoIntegrador.Tools
 {
-    /// <summary>Bitácora en archivo, segura para hilos. Nunca lanza excepciones.</summary>
     public static class Logger
     {
-        private static readonly object _lock = new();
-
-        /// <summary>Si es null se usa Configuration.LogPath.</summary>
         public static string? RutaOverride { get; set; }
 
         public static event Action<string>? Mensaje;
@@ -24,15 +21,11 @@ namespace ProyectoIntegrador.Tools
             string linea = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [{nivel}] {texto}";
             try
             {
-                lock (_lock)
-                {
-                    File.AppendAllText(RutaOverride ?? Configuration.LogPath, linea + Environment.NewLine);
-                }
+                File.AppendAllText(RutaOverride ?? Configuration.LogPath, linea + Environment.NewLine);
                 Mensaje?.Invoke(linea);
             }
             catch
             {
-                // el log jamás debe tumbar la aplicación
             }
         }
     }

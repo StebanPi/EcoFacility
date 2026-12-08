@@ -8,27 +8,26 @@
     "net8.0-windows": []
   },
   "packageFolders": {
-    "C:\\Users\\perez\\.nuget\\packages\\": {}
+    "C:\\Users\\Steban Pineda\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\perez\\Downloads\\ECOFACILITY_simplificadoFINAL\\EcoFacility_11-11-2026\\ProyectoIntegrador\\ProyectoIntegrador.csproj",
+      "projectUniqueName": "C:\\Users\\Steban Pineda\\Desktop\\EcoFacility\\ProyectoIntegrador\\ProyectoIntegrador.csproj",
       "projectName": "ProyectoIntegrador",
-      "projectPath": "C:\\Users\\perez\\Downloads\\ECOFACILITY_simplificadoFINAL\\EcoFacility_11-11-2026\\ProyectoIntegrador\\ProyectoIntegrador.csproj",
-      "packagesPath": "C:\\Users\\perez\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\perez\\Downloads\\ECOFACILITY_simplificadoFINAL\\EcoFacility_11-11-2026\\ProyectoIntegrador\\obj\\",
+      "projectPath": "C:\\Users\\Steban Pineda\\Desktop\\EcoFacility\\ProyectoIntegrador\\ProyectoIntegrador.csproj",
+      "packagesPath": "C:\\Users\\Steban Pineda\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Steban Pineda\\Desktop\\EcoFacility\\ProyectoIntegrador\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\perez\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\Steban Pineda\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net8.0-windows"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-        "https://api.nuget.org/v3/index.json": {}
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {}
       },
       "frameworks": {
         "net8.0-windows": {

@@ -5,10 +5,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>
-    /// Simulación de lecturas: un Timer genera, en cada tick, una lectura de un dispositivo encendido,
-    /// la guarda y evalúa si es una anomalía.
-    /// </summary>
     public partial class FrmSimulacion : Form
     {
         private readonly System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer();

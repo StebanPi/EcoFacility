@@ -24,16 +24,15 @@ namespace ProyectoIntegrador.Infraestructure
         {
             if (string.IsNullOrWhiteSpace(zona.Nombre))
             {
-                throw new ReglaNegocioException("La zona debe tener un nombre.");
+                throw new InvalidOperationException("La zona debe tener un nombre.");
             }
             if (!_instalacionExiste(zona.InstalacionId))
             {
-                throw new ReglaNegocioException($"La instalación #{zona.InstalacionId} no existe.");
+                throw new InvalidOperationException($"La instalación #{zona.InstalacionId} no existe.");
             }
 
             if (Exist(zona.Id))
             {
-                // Los formularios antiguos no conocen la geometría: no se debe perder al editar el nombre.
                 Zona actual = GetById(zona.Id);
                 if (!zona.TieneGeometria)
                 {
@@ -56,7 +55,7 @@ namespace ProyectoIntegrador.Infraestructure
         {
             if (_tieneDispositivos(id))
             {
-                throw new ReglaNegocioException("No se puede eliminar la zona: tiene dispositivos asociados. Elimínelos primero.");
+                throw new InvalidOperationException("No se puede eliminar la zona: tiene dispositivos asociados. Elimínelos primero.");
             }
             Delete(id);
             Commit();

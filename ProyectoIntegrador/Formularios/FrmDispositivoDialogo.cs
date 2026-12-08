@@ -2,7 +2,6 @@ using ProyectoIntegrador.Clases;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>Ventana emergente para crear o editar un dispositivo.</summary>
     public partial class FrmDispositivoDialogo : Form
     {
         public int Id { get; }

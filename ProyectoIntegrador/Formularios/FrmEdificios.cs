@@ -6,11 +6,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>
-    /// Registro de infraestructura con patrón maestro-detalle:
-    /// arriba el detalle del edificio (o espacio) y abajo la grilla de lo que contiene.
-    /// Agregar y editar se hacen en ventanas emergentes.
-    /// </summary>
     public partial class FrmEdificios : Form
     {
         private readonly RepositoryInstalacion _repoI = new RepositoryInstalacion();
@@ -29,20 +24,19 @@ namespace ProyectoIntegrador.Formularios
             _cmbEdificio.SelectedIndexChanged += (s, e) => { if (!_cargando) MostrarEdificio(); };
             _cmbEspacio.SelectedIndexChanged += (s, e) => { if (!_cargando) MostrarEspacio(); };
 
-            _btnNuevoEdificio.Click += (s, e) => NuevoEdificio();
-            _btnEditarEdificio.Click += (s, e) => EditarEdificio();
-            _btnEliminarEdificio.Click += (s, e) => EliminarEdificio();
-            _btnAgregarZona.Click += (s, e) => AgregarZona();
-            _btnEditarZona.Click += (s, e) => EditarZona();
-            _btnEliminarZona.Click += (s, e) => EliminarZona();
-            _btnAgregarDisp.Click += (s, e) => AgregarDispositivo();
-            _btnEditarDisp.Click += (s, e) => EditarDispositivo();
-            _btnEliminarDisp.Click += (s, e) => EliminarDispositivo();
+            _btnNuevoEdificio.Click += (s, e) => Ejecutar(NuevoEdificio);
+            _btnEditarEdificio.Click += (s, e) => Ejecutar(EditarEdificio);
+            _btnEliminarEdificio.Click += (s, e) => Ejecutar(EliminarEdificio);
+            _btnAgregarZona.Click += (s, e) => Ejecutar(AgregarZona);
+            _btnEditarZona.Click += (s, e) => Ejecutar(EditarZona);
+            _btnEliminarZona.Click += (s, e) => Ejecutar(EliminarZona);
+            _btnAgregarDisp.Click += (s, e) => Ejecutar(AgregarDispositivo);
+            _btnEditarDisp.Click += (s, e) => Ejecutar(EditarDispositivo);
+            _btnEliminarDisp.Click += (s, e) => Ejecutar(EliminarDispositivo);
 
             Load += (s, e) => CargarTodo(null, null);
         }
 
-        // ---------------------------------------------------------------- utilidades
         private static int SiguienteId(IEnumerable<int> ids) => ids.DefaultIfEmpty(0).Max() + 1;
 
         private static int? IdSeleccionado(DataGridView grid)
@@ -61,12 +55,23 @@ namespace ProyectoIntegrador.Formularios
             MessageBox.Show(texto, "Registro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
+        private static void Ejecutar(Action accion)
+        {
+            try
+            {
+                accion();
+            }
+            catch (Exception ex)
+            {
+                Aviso(ex.Message);
+            }
+        }
+
         private static bool Confirmar(string texto)
         {
             return MessageBox.Show(texto, "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
         }
 
-        // ---------------------------------------------------------------- carga
         private void CargarTodo(int? edificioId, int? espacioId)
         {
             _cargando = true;
@@ -105,7 +110,6 @@ namespace ProyectoIntegrador.Formularios
             _cargando = previo;
         }
 
-        // ---------------------------------------------------------------- pestaña 1: edificio y sus espacios
         private void MostrarEdificio()
         {
             Instalacion? e = EdificioActual;
@@ -174,15 +178,8 @@ namespace ProyectoIntegrador.Formularios
             Instalacion? e = EdificioActual;
             if (e == null || !Confirmar($"¿Eliminar el edificio «{e.Nombre}»?")) return;
 
-            try
-            {
-                _repoI.Eliminar(e.Id);
-                CargarTodo(null, null);
-            }
-            catch (ReglaNegocioException ex)
-            {
-                Aviso(ex.Message);
-            }
+            _repoI.Eliminar(e.Id);
+            CargarTodo(null, null);
         }
 
         private void AgregarZona()
@@ -194,7 +191,7 @@ namespace ProyectoIntegrador.Formularios
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
             _repoZ.Guardar(new Zona(dlg.Id, e.Id, dlg.Nombre, dlg.Tipo) { Capacidad = dlg.Capacidad });
-            MedidorService.AsegurarMedidores(_repoZ.GetAll(), _repoM);   // un medidor por cada espacio nuevo
+            MedidorService.AsegurarMedidores(_repoZ.GetAll(), _repoM);
             CargarEspacios(EspacioActual?.Id);
             MostrarEdificio();
             MostrarEspacio();
@@ -227,21 +224,13 @@ namespace ProyectoIntegrador.Formularios
             Zona zona = _repoZ.GetById(id.Value);
             if (!Confirmar($"¿Eliminar el espacio «{zona.Nombre}»?")) return;
 
-            try
-            {
-                _repoZ.Eliminar(zona.Id);
-                MedidorService.AsegurarMedidores(_repoZ.GetAll(), _repoM);   // retira el medidor del espacio eliminado
-                CargarEspacios(null);
-                MostrarEdificio();
-                MostrarEspacio();
-            }
-            catch (ReglaNegocioException ex)
-            {
-                Aviso(ex.Message);
-            }
+            _repoZ.Eliminar(zona.Id);
+            MedidorService.AsegurarMedidores(_repoZ.GetAll(), _repoM);
+            CargarEspacios(null);
+            MostrarEdificio();
+            MostrarEspacio();
         }
 
-        // ---------------------------------------------------------------- pestaña 2: espacio y sus dispositivos
         private void MostrarEspacio()
         {
             Zona? z = EspacioActual;

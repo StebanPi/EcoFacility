@@ -4,7 +4,6 @@ using ProyectoIntegrador.Clases;
 
 namespace ProyectoIntegrador.Services
 {
-    /// <summary>Compara algoritmos propios contra los de la biblioteca (útil en la sustentación).</summary>
     public static class BenchmarkService
     {
         public static string Comparar(IReadOnlyList<Lectura> lecturas)

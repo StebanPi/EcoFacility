@@ -10,11 +10,11 @@ namespace ProyectoIntegrador.Clases
 
     public class Alerta
     {
-        public int DispositivoId { get; init; }
-        public int ZonaId { get; init; }
-        public Severidad Severidad { get; init; }
-        public string Mensaje { get; init; } = string.Empty;
-        public DateTime FechaHora { get; init; } = DateTime.Now;
+        public int DispositivoId { get; set; }
+        public int ZonaId { get; set; }
+        public Severidad Severidad { get; set; }
+        public string? Mensaje { get; set; }
+        public DateTime FechaHora { get; set; } = DateTime.Now;
 
         public override string ToString()
         {

@@ -1,4 +1,3 @@
-using System.Globalization;
 using ProyectoIntegrador.Contracts;
 using ProyectoIntegrador.Tools;
 
@@ -25,20 +24,20 @@ namespace ProyectoIntegrador.Clases
             return new Usuario();
         }
 
-        public static Usuario Create(string textCsv)
+        public static Usuario Create(string text)
         {
-            return Deserialize(textCsv);
+            return Deserialize(text);
         }
 
         public static string Serialize(Usuario u)
         {
             char s = Configuration.Separator;
-            return $"{u.Id}{s}{u.NombreUsuario}{s}{u.NombreCompleto}{s}{u.Rol}{s}{u.Sal}{s}{u.Hash}{s}{u.FechaRegistro.ToString("o", CultureInfo.InvariantCulture)}";
+            return $"{u.Id}{s}{u.NombreUsuario}{s}{u.NombreCompleto}{s}{u.Rol}{s}{u.Sal}{s}{u.Hash}{s}{u.FechaRegistro.ToString("o")}";
         }
 
-        public static Usuario Deserialize(string textSCV)
+        public static Usuario Deserialize(string text)
         {
-            string[] p = textSCV.Split(Configuration.Separator);
+            string[] p = text.Split(Configuration.Separator);
             return new Usuario
             {
                 Id = int.Parse(p[0]),
@@ -47,7 +46,7 @@ namespace ProyectoIntegrador.Clases
                 Rol = p[3],
                 Sal = p[4],
                 Hash = p[5],
-                FechaRegistro = DateTime.Parse(p[6], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+                FechaRegistro = DateTime.Parse(p[6])
             };
         }
 

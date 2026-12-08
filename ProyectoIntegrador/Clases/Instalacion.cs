@@ -27,9 +27,9 @@ namespace ProyectoIntegrador.Clases
             return new Instalacion();
         }
 
-        public static Instalacion Create(string textCsv)
+        public static Instalacion Create(string text)
         {
-            return Deserialize(textCsv);
+            return Deserialize(text);
         }
 
         public static string Serialize(Instalacion obj)
@@ -37,9 +37,9 @@ namespace ProyectoIntegrador.Clases
             return $"{obj.Id}{Configuration.Separator}{obj.Nombre}{Configuration.Separator}{obj.Ubicacion}{Configuration.Separator}{obj.Tipo}";
         }
 
-        public static Instalacion Deserialize(string textSCV)
+        public static Instalacion Deserialize(string text)
         {
-            string[] parts = textSCV.Split(Configuration.Separator);
+            string[] parts = text.Split(Configuration.Separator);
             return new Instalacion
             {
                 Id = int.Parse(parts[0]),

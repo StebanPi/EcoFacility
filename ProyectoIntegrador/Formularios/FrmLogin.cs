@@ -5,7 +5,6 @@ using ProyectoIntegrador.Tools;
 
 namespace ProyectoIntegrador.Formularios
 {
-    /// <summary>Inicio de sesión. Se exige antes de abrir la aplicación.</summary>
     public partial class FrmLogin : Form
     {
         private readonly AuthService _auth = new AuthService(new RepositoryUsuario());

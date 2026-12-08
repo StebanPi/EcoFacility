@@ -21,11 +21,11 @@ namespace ProyectoIntegrador.Infraestructure
         {
             if (dispositivo.ConsumoWatts < 0)
             {
-                throw new ReglaNegocioException("El consumo en watts no puede ser negativo.");
+                throw new InvalidOperationException("El consumo en watts no puede ser negativo.");
             }
             if (!_zonaExiste(dispositivo.ZonaId))
             {
-                throw new ReglaNegocioException($"La zona #{dispositivo.ZonaId} no existe.");
+                throw new InvalidOperationException($"La zona #{dispositivo.ZonaId} no existe.");
             }
 
             if (Exist(dispositivo.Id))

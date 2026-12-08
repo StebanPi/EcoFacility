@@ -8,7 +8,6 @@ namespace ProyectoIntegrador.Services
         Dictionary<int, double> KwhPorZona, Dictionary<DateTime, double> KwhPorDia,
         List<Lectura> TopPicos, TimeSpan Duracion);
 
-    /// <summary>Procesamiento asíncrono de históricos: resumen y generación con progreso y cancelación.</summary>
     public static class ProcesadorHistoricos
     {
         public static Task<ResumenHistorico> ProcesarAsync(IReadOnlyList<Lectura> lecturas,
@@ -49,10 +48,6 @@ namespace ProyectoIntegrador.Services
             }, ct);
         }
 
-        /// <summary>
-        /// Genera lecturas horarias simuladas de los últimos <paramref name="dias"/> días para todos los
-        /// dispositivos encendidos y las persiste en un solo Commit. Devuelve la cantidad creada.
-        /// </summary>
         public static Task<int> GenerarAsync(IReadOnlyList<Dispositivo> dispositivos, RepositoryLectura repo,
             int dias, DateTime hasta, int? semilla = null, IProgress<int>? progreso = null, CancellationToken ct = default)
         {
